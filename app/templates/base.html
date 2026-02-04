@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NLP Order Assistant{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-robot"></i>
+                <span>NLP Order Assistant</span>
+            </div>
+            <div class="nav-links">
+                {% if current_user %}
+                    {% if current_user.role == 'admin' %}
+                        <a href="/admin" class="nav-link"><i class="fas fa-cog"></i> Админ панель</a>
+                    {% endif %}
+                    <a href="/user" class="nav-link"><i class="fas fa-user"></i> Профиль</a>
+                    <a href="/" class="nav-link"><i class="fas fa-home"></i> Главная</a>
+                    <a href="/logout" class="nav-link logout"><i class="fas fa-sign-out-alt"></i> Выйти</a>
+                {% else %}
+                    <a href="/" class="nav-link"><i class="fas fa-home"></i> Главная</a>
+                    <a href="/login" class="nav-link"><i class="fas fa-sign-in-alt"></i> Войти</a>
+                    <a href="/register" class="nav-link register"><i class="fas fa-user-plus"></i> Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>© 2024 NLP Order Assistant. Все права защищены.</p>
+            <div class="footer-links">
+                <a href="#">Политика конфиденциальности</a>
+                <a href="#">Условия использования</a>
+                <a href="#">Контакты</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/main.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

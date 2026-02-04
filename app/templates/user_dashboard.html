@@ -1,0 +1,799 @@
+{% extends "base.html" %}
+
+{% block title %}Мой профиль - NLP Order Assistant{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-sidebar">
+        <div class="user-info">
+            <div class="user-avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <h3>{{ current_user.name }}</h3>
+            <p>{{ current_user.email }}</p>
+            <div class="user-badge">
+                <i class="fas fa-shield-alt"></i>
+                {{ 'Администратор' if current_user.role == 'admin' else 'Пользователь' }}
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="#chat" class="nav-item active" data-tab="chat">
+                <i class="fas fa-comments"></i> NLP Ассистент
+            </a>
+            <a href="#profile" class="nav-item" data-tab="profile">
+                <i class="fas fa-user-cog"></i> Профиль
+            </a>
+            <a href="#orders" class="nav-item" data-tab="orders">
+                <i class="fas fa-shopping-bag"></i> Мои заказы
+            </a>
+            <a href="#cart" class="nav-item" data-tab="cart">
+                <i class="fas fa-shopping-cart"></i> Корзина
+            </a>
+            <a href="#addresses" class="nav-item" data-tab="addresses">
+                <i class="fas fa-map-marker-alt"></i> Адреса
+            </a>
+        </nav>
+    </div>
+    
+    <div class="dashboard-content">
+        <!-- NLP Chat Assistant -->
+        <div class="tab-content active" id="chat-tab">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h2><i class="fas fa-robot"></i> NLP Ассистент</h2>
+                    <p>Напишите что вы хотите заказать или найти</p>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Сообщения будут добавляться здесь -->
+                    <div class="message bot">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <div class="message-text">
+                                Привет! Я ваш помощник по заказам. Чем могу помочь?
+                            </div>
+                            <div class="message-time">Только что</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <div class="quick-actions">
+                        <button class="quick-action" data-text="Найди пиццу">
+                            <i class="fas fa-pizza-slice"></i> Пицца
+                        </button>
+                        <button class="quick-action" data-text="Хочу напиток">
+                            <i class="fas fa-wine-bottle"></i> Напитки
+                        </button>
+                        <button class="quick-action" data-text="Покажи десерты">
+                            <i class="fas fa-ice-cream"></i> Десерты
+                        </button>
+                        <button class="quick-action" data-text="Что в корзине?">
+                            <i class="fas fa-shopping-cart"></i> Корзина
+                        </button>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="text" id="chatInput" placeholder="Напишите ваш запрос... Например: 'Хочу пиццу пепперони'" 
+                               class="form-control" autocomplete="off">
+                        <button id="sendButton" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                        <button id="voiceButton" class="btn btn-secondary" title="Голосовой ввод">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="input-hint">
+                        <small>Примеры запросов: "найди кофе", "добавь салат цезарь", "сколько стоит доставка?"</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="products-grid" id="productsGrid" style="display: none;">
+                <h3>Найденные товары</h3>
+                <div class="grid" id="productsList">
+                    <!-- Товары будут добавляться здесь -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Tab -->
+        <div class="tab-content" id="profile-tab">
+            <div class="profile-section">
+                <h2><i class="fas fa-user-cog"></i> Настройки профиля</h2>
+                
+                <form id="profileForm" class="profile-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profileName">Имя</label>
+                            <input type="text" id="profileName" value="{{ current_user.name }}" 
+                                   class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileEmail">Email</label>
+                            <input type="email" id="profileEmail" value="{{ current_user.email }}" 
+                                   class="form-control" disabled>
+                            <small>Email нельзя изменить</small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="profilePhone">Телефон</label>
+                        <input type="tel" id="profilePhone" value="{{ current_user.phone or '' }}" 
+                               class="form-control" placeholder="+7 (999) 123-45-67">
+                    </div>
+                    
+                    <h3>Смена пароля</h3>
+                    <div class="form-group">
+                        <label for="currentPassword">Текущий пароль</label>
+                        <input type="password" id="currentPassword" class="form-control">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newPassword">Новый пароль</label>
+                            <input type="password" id="newPassword" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmNewPassword">Подтвердите пароль</label>
+                            <input type="password" id="confirmNewPassword" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="saveProfileBtn">
+                        Сохранить изменения
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Orders Tab -->
+        <div class="tab-content" id="orders-tab">
+            <div class="orders-section">
+                <h2><i class="fas fa-shopping-bag"></i> История заказов</h2>
+                
+                <div class="orders-filter">
+                    <select id="orderStatusFilter" class="form-control">
+                        <option value="">Все статусы</option>
+                        <option value="pending">Ожидает</option>
+                        <option value="confirmed">Подтвержден</option>
+                        <option value="processing">Готовится</option>
+                        <option value="delivered">Доставлен</option>
+                        <option value="cancelled">Отменен</option>
+                    </select>
+                </div>
+                
+                <div class="orders-list" id="ordersList">
+                    <!-- Заказы будут загружаться здесь -->
+                    <div class="loading">Загрузка заказов...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cart Tab -->
+        <div class="tab-content" id="cart-tab">
+            <div class="cart-section">
+                <h2><i class="fas fa-shopping-cart"></i> Моя корзина</h2>
+                
+                <div class="cart-items" id="cartItems">
+                    <!-- Товары в корзине -->
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-cart fa-3x"></i>
+                        <h3>Корзина пуста</h3>
+                        <p>Добавьте товары через NLP ассистента</p>
+                        <a href="#chat" class="btn btn-primary go-to-chat">
+                            <i class="fas fa-robot"></i> Перейти к ассистенту
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="cart-summary" id="cartSummary" style="display: none;">
+                    <div class="summary-row">
+                        <span>Товары:</span>
+                        <span id="itemsTotal">0 ₽</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Доставка:</span>
+                        <span id="deliveryCost">300 ₽</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Итого:</span>
+                        <span id="cartTotal">0 ₽</span>
+                    </div>
+                    
+                    <button class="btn btn-primary btn-block" id="checkoutBtn">
+                        <i class="fas fa-credit-card"></i> Перейти к оформлению
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Addresses Tab -->
+        <div class="tab-content" id="addresses-tab">
+            <div class="addresses-section">
+                <h2><i class="fas fa-map-marker-alt"></i> Мои адреса</h2>
+                
+                <button class="btn btn-primary" id="addAddressBtn">
+                    <i class="fas fa-plus"></i> Добавить новый адрес
+                </button>
+                
+                <div class="addresses-grid" id="addressesGrid">
+                    <!-- Адреса будут загружаться здесь -->
+                    <div class="loading">Загрузка адресов...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для добавления адреса -->
+<div class="modal" id="addressModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-map-marker-alt"></i> Новый адрес</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="addressForm">
+                <div class="form-group">
+                    <label for="addressLabel">Название (Дом, Работа и т.д.)</label>
+                    <input type="text" id="addressLabel" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="addressStreet">Улица и дом</label>
+                    <input type="text" id="addressStreet" class="form-control" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="addressCity">Город</label>
+                        <input type="text" id="addressCity" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="addressPostcode">Индекс</label>
+                        <input type="text" id="addressPostcode" class="form-control">
+                    </div>
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" id="addressDefault" class="form-check-input">
+                    <label for="addressDefault" class="form-check-label">Сделать основным адресом</label>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelAddressBtn">Отмена</button>
+            <button class="btn btn-primary" id="saveAddressBtn">Сохранить адрес</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let nlpSessionId = null;
+let cart = [];
+let orders = [];
+let addresses = [];
+
+// Инициализация
+document.addEventListener('DOMContentLoaded', function() {
+    // Навигация по табам
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            const tab = this.dataset.tab;
+            
+            // Обновляем активный элемент навигации
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Показываем соответствующий таб
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tab}-tab`).classList.add('active');
+        });
+    });
+    
+    // Инициализируем чат
+    initChat();
+    
+    // Загружаем данные
+    loadCart();
+    loadOrders();
+    loadAddresses();
+});
+
+// Инициализация чата
+async function initChat() {
+    // Создаем сессию если нет
+    if (!nlpSessionId) {
+        try {
+            const response = await fetch('/nlp/query', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+                },
+                body: JSON.stringify({
+                    text: "начать",
+                    user_id: {{ current_user.id }}
+                })
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                nlpSessionId = data.session_id;
+            }
+        } catch (error) {
+            console.error('Error creating session:', error);
+        }
+    }
+    
+    // Обработка отправки сообщения
+    document.getElementById('sendButton').addEventListener('click', sendMessage);
+    document.getElementById('chatInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+    
+    // Голосовой ввод
+    document.getElementById('voiceButton').addEventListener('click', startVoiceInput);
+    
+    // Быстрые действия
+    document.querySelectorAll('.quick-action').forEach(button => {
+        button.addEventListener('click', function() {
+            document.getElementById('chatInput').value = this.dataset.text;
+            sendMessage();
+        });
+    });
+}
+
+// Отправка сообщения
+async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    
+    if (!text) return;
+    
+    // Добавляем сообщение пользователя
+    addMessage(text, 'user');
+    input.value = '';
+    
+    try {
+        // Отправляем запрос на сервер
+        const response = await fetch('/nlp/query', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            },
+            body: JSON.stringify({
+                text: text,
+                session_id: nlpSessionId,
+                user_id: {{ current_user.id }}
+            })
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            
+            // Добавляем ответ бота
+            addMessage(data.message, 'bot');
+            
+            // Показываем товары если есть
+            if (data.products && data.products.length > 0) {
+                showProducts(data.products);
+            }
+            
+            // Предложения
+            if (data.suggestions && data.suggestions.length > 0) {
+                data.suggestions.forEach(suggestion => {
+                    addSuggestion(suggestion);
+                });
+            }
+            
+        } else {
+            addMessage('Извините, произошла ошибка. Попробуйте еще раз.', 'bot');
+        }
+    } catch (error) {
+        console.error('Error sending message:', error);
+        addMessage('Ошибка подключения к серверу.', 'bot');
+    }
+}
+
+// Добавление сообщения в чат
+function addMessage(text, sender) {
+    const messagesDiv = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}`;
+    
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    
+    messageDiv.innerHTML = `
+        <div class="message-avatar">
+            <i class="fas fa-${sender === 'user' ? 'user' : 'robot'}"></i>
+        </div>
+        <div class="message-content">
+            <div class="message-text">${text}</div>
+            <div class="message-time">${time}</div>
+        </div>
+    `;
+    
+    messagesDiv.appendChild(messageDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+// Добавление предложения
+function addSuggestion(text) {
+    const messagesDiv = document.getElementById('chatMessages');
+    const suggestionDiv = document.createElement('div');
+    suggestionDiv.className = 'suggestion';
+    
+    suggestionDiv.innerHTML = `
+        <div class="suggestion-content">
+            <div class="suggestion-text">${text}</div>
+            <button class="btn btn-sm btn-outline" onclick="handleSuggestion('${text}')">Принять</button>
+        </div>
+    `;
+    
+    messagesDiv.appendChild(suggestionDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+// Обработка предложения
+function handleSuggestion(text) {
+    document.getElementById('chatInput').value = text;
+    sendMessage();
+}
+
+// Показ товаров
+function showProducts(products) {
+    const grid = document.getElementById('productsGrid');
+    const list = document.getElementById('productsList');
+    
+    list.innerHTML = '';
+    
+    products.forEach(product => {
+        const productDiv = document.createElement('div');
+        productDiv.className = 'product-card';
+        
+        productDiv.innerHTML = `
+            ${product.image_url ? `<img src="${product.image_url}" alt="${product.name}" class="product-image">` : 
+              `<div class="product-image-placeholder"><i class="fas fa-image"></i></div>`}
+            <div class="product-info">
+                <h4>${product.name}</h4>
+                <p class="product-description">${product.description || ''}</p>
+                <div class="product-price">${product.price} ₽</div>
+                <div class="product-actions">
+                    <button class="btn btn-sm btn-primary" onclick="addToCart(${product.id}, 1)">
+                        <i class="fas fa-cart-plus"></i> В корзину
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="viewProduct(${product.id})">
+                        <i class="fas fa-eye"></i> Подробнее
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        list.appendChild(productDiv);
+    });
+    
+    grid.style.display = 'block';
+}
+
+// Голосовой ввод
+function startVoiceInput() {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        alert('Голосовой ввод не поддерживается вашим браузером');
+        return;
+    }
+    
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    
+    recognition.lang = 'ru-RU';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    
+    recognition.start();
+    
+    recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('chatInput').value = transcript;
+        sendMessage();
+    };
+    
+    recognition.onerror = function(event) {
+        console.error('Speech recognition error:', event.error);
+    };
+}
+
+// Загрузка корзины
+async function loadCart() {
+    try {
+        const response = await fetch('/api/cart', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            }
+        });
+        
+        if (response.ok) {
+            cart = await response.json();
+            updateCartDisplay();
+        }
+    } catch (error) {
+        console.error('Error loading cart:', error);
+    }
+}
+
+// Обновление отображения корзины
+function updateCartDisplay() {
+    const cartItemsDiv = document.getElementById('cartItems');
+    const cartSummaryDiv = document.getElementById('cartSummary');
+    
+    if (cart.length === 0) {
+        cartItemsDiv.innerHTML = `
+            <div class="empty-cart">
+                <i class="fas fa-shopping-cart fa-3x"></i>
+                <h3>Корзина пуста</h3>
+                <p>Добавьте товары через NLP ассистента</p>
+                <a href="#chat" class="btn btn-primary go-to-chat">
+                    <i class="fas fa-robot"></i> Перейти к ассистенту
+                </a>
+            </div>
+        `;
+        cartSummaryDiv.style.display = 'none';
+        return;
+    }
+    
+    // Показываем товары в корзине
+    let itemsTotal = 0;
+    let html = '';
+    
+    cart.forEach(item => {
+        const itemTotal = item.product.price * item.quantity;
+        itemsTotal += itemTotal;
+        
+        html += `
+            <div class="cart-item" data-id="${item.id}">
+                <div class="cart-item-info">
+                    <h4>${item.product.name}</h4>
+                    <p>${item.product.description || ''}</p>
+                    <div class="cart-item-price">${item.product.price} ₽ × ${item.quantity}</div>
+                </div>
+                <div class="cart-item-actions">
+                    <div class="quantity-control">
+                        <button onclick="updateCartItem(${item.id}, ${item.quantity - 1})" ${item.quantity <= 1 ? 'disabled' : ''}>-</button>
+                        <span>${item.quantity}</span>
+                        <button onclick="updateCartItem(${item.id}, ${item.quantity + 1})">+</button>
+                    </div>
+                    <button class="btn btn-sm btn-danger" onclick="removeCartItem(${item.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <div class="cart-item-total">${itemTotal} ₽</div>
+            </div>
+        `;
+    });
+    
+    cartItemsDiv.innerHTML = html;
+    
+    // Обновляем итоги
+    const deliveryCost = 300;
+    const total = itemsTotal + deliveryCost;
+    
+    document.getElementById('itemsTotal').textContent = `${itemsTotal} ₽`;
+    document.getElementById('deliveryCost').textContent = `${deliveryCost} ₽`;
+    document.getElementById('cartTotal').textContent = `${total} ₽`;
+    
+    cartSummaryDiv.style.display = 'block';
+}
+
+// Переход к оформлению заказа
+document.getElementById('checkoutBtn').addEventListener('click', function() {
+    // Здесь будет логика оформления заказа
+    alert('Функция оформления заказа в разработке');
+});
+
+// Загрузка заказов
+async function loadOrders() {
+    try {
+        const response = await fetch('/api/orders/my', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            }
+        });
+        
+        if (response.ok) {
+            orders = await response.json();
+            updateOrdersDisplay();
+        }
+    } catch (error) {
+        console.error('Error loading orders:', error);
+    }
+}
+
+// Обновление отображения заказов
+function updateOrdersDisplay() {
+    const ordersListDiv = document.getElementById('ordersList');
+    const filter = document.getElementById('orderStatusFilter').value;
+    
+    let filteredOrders = orders;
+    if (filter) {
+        filteredOrders = orders.filter(order => order.status === filter);
+    }
+    
+    if (filteredOrders.length === 0) {
+        ordersListDiv.innerHTML = '<div class="empty-orders">Заказов не найдено</div>';
+        return;
+    }
+    
+    let html = '';
+    
+    filteredOrders.forEach(order => {
+        const date = new Date(order.created_at).toLocaleDateString('ru-RU');
+        const statusClass = `status-${order.status}`;
+        
+        html += `
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="order-id">Заказ #${order.id}</div>
+                    <div class="order-date">${date}</div>
+                    <div class="order-status ${statusClass}">${getStatusText(order.status)}</div>
+                </div>
+                <div class="order-items">
+                    ${order.items.map(item => `
+                        <div class="order-item">
+                            <span>${item.product_name} × ${item.quantity}</span>
+                            <span>${item.total} ₽</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="order-footer">
+                    <div class="order-total">Итого: ${order.total} ₽</div>
+                    <button class="btn btn-sm btn-outline" onclick="viewOrder(${order.id})">
+                        <i class="fas fa-eye"></i> Подробнее
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+    
+    ordersListDiv.innerHTML = html;
+}
+
+// Получение текста статуса
+function getStatusText(status) {
+    const statusMap = {
+        'pending': 'Ожидает',
+        'confirmed': 'Подтвержден',
+        'processing': 'Готовится',
+        'delivered': 'Доставлен',
+        'cancelled': 'Отменен'
+    };
+    return statusMap[status] || status;
+}
+
+// Фильтрация заказов
+document.getElementById('orderStatusFilter').addEventListener('change', updateOrdersDisplay);
+
+// Загрузка адресов
+async function loadAddresses() {
+    try {
+        const response = await fetch('/api/addresses', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            }
+        });
+        
+        if (response.ok) {
+            addresses = await response.json();
+            updateAddressesDisplay();
+        }
+    } catch (error) {
+        console.error('Error loading addresses:', error);
+    }
+}
+
+// Обновление отображения адресов
+function updateAddressesDisplay() {
+    const addressesGrid = document.getElementById('addressesGrid');
+    
+    if (addresses.length === 0) {
+        addressesGrid.innerHTML = '<div class="empty-addresses">Адреса не добавлены</div>';
+        return;
+    }
+    
+    let html = '';
+    
+    addresses.forEach(address => {
+        html += `
+            <div class="address-card ${address.is_default ? 'default' : ''}">
+                <div class="address-header">
+                    <h4>${address.label}</h4>
+                    ${address.is_default ? '<span class="badge">Основной</span>' : ''}
+                </div>
+                <div class="address-body">
+                    <p>${address.street}</p>
+                    <p>${address.city}, ${address.postcode || ''}</p>
+                </div>
+                <div class="address-actions">
+                    <button class="btn btn-sm btn-outline" onclick="editAddress(${address.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteAddress(${address.id})" ${address.is_default ? 'disabled' : ''}>
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+    
+    addressesGrid.innerHTML = html;
+}
+
+// Модальное окно для адреса
+const addressModal = document.getElementById('addressModal');
+const addAddressBtn = document.getElementById('addAddressBtn');
+const cancelAddressBtn = document.getElementById('cancelAddressBtn');
+const saveAddressBtn = document.getElementById('saveAddressBtn');
+
+addAddressBtn.addEventListener('click', () => {
+    addressModal.style.display = 'block';
+});
+
+cancelAddressBtn.addEventListener('click', () => {
+    addressModal.style.display = 'none';
+    document.getElementById('addressForm').reset();
+});
+
+saveAddressBtn.addEventListener('click', async () => {
+    const form = document.getElementById('addressForm');
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    const addressData = {
+        label: document.getElementById('addressLabel').value,
+        street: document.getElementById('addressStreet').value,
+        city: document.getElementById('addressCity').value,
+        postcode: document.getElementById('addressPostcode').value,
+        is_default: document.getElementById('addressDefault').checked
+    };
+    
+    try {
+        const response = await fetch('/api/addresses', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            },
+            body: JSON.stringify(addressData)
+        });
+        
+        if (response.ok) {
+            addressModal.style.display = 'none';
+            form.reset();
+            loadAddresses();
+        }
+    } catch (error) {
+        console.error('Error saving address:', error);
+    }
+});
+
+// Закрытие модального окна
+document.querySelector('.modal-close').addEventListener('click', () => {
+    addressModal.style.display = 'none';
+});
+
+window.addEventListener('click', (event) => {
+    if (event.target === addressModal) {
+        addressModal.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

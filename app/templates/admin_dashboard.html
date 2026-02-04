@@ -1,0 +1,926 @@
+{% extends "base.html" %}
+
+{% block title %}Админ панель - NLP Order Assistant{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-sidebar">
+        <div class="admin-info">
+            <div class="admin-avatar">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <h3>{{ current_user.name }}</h3>
+            <p>{{ current_user.email }}</p>
+            <div class="admin-badge">
+                <i class="fas fa-crown"></i> Администратор
+            </div>
+        </div>
+        
+        <nav class="admin-nav">
+            <a href="#dashboard" class="admin-nav-item active" data-tab="dashboard">
+                <i class="fas fa-tachometer-alt"></i> Панель управления
+            </a>
+            <a href="#products" class="admin-nav-item" data-tab="products">
+                <i class="fas fa-box"></i> Товары
+            </a>
+            <a href="#categories" class="admin-nav-item" data-tab="categories">
+                <i class="fas fa-tags"></i> Категории
+            </a>
+            <a href="#users" class="admin-nav-item" data-tab="users">
+                <i class="fas fa-users"></i> Пользователи
+            </a>
+            <a href="#orders" class="admin-nav-item" data-tab="orders">
+                <i class="fas fa-shopping-bag"></i> Заказы
+            </a>
+            <a href="#system" class="admin-nav-item" data-tab="system">
+                <i class="fas fa-server"></i> Система
+            </a>
+            <a href="#logs" class="admin-nav-item" data-tab="logs">
+                <i class="fas fa-history"></i> Логи активности
+            </a>
+            <a href="#discounts" class="admin-nav-item" data-tab="discounts">
+                <i class="fas fa-percentage"></i> Скидки
+            </a>
+        </nav>
+    </div>
+    
+    <div class="admin-content">
+        <!-- Dashboard Tab -->
+        <div class="admin-tab-content active" id="dashboard-tab">
+            <div class="admin-header">
+                <h2><i class="fas fa-tachometer-alt"></i> Панель управления</h2>
+                <p>Общая статистика и метрики системы</p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalUsers">0</h3>
+                        <p>Пользователей</p>
+                    </div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i> 12%
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalOrders">0</h3>
+                        <p>Заказов</p>
+                    </div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i> 8%
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalProducts">0</h3>
+                        <p>Товаров</p>
+                    </div>
+                    <div class="stat-trend">
+                        <i class="fas fa-minus"></i> 2%
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="revenueToday">0 ₽</h3>
+                        <p>Выручка сегодня</p>
+                    </div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i> 15%
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="nlpQueries">0</h3>
+                        <p>NLP запросов</p>
+                    </div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i> 25%
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="pendingOrders">0</h3>
+                        <p>Ожидают обработки</p>
+                    </div>
+                    <div class="stat-trend down">
+                        <i class="fas fa-arrow-down"></i> 5%
+                    </div>
+                </div>
+            </div>
+            
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-bar"></i> Продажи по дням</h3>
+                    <canvas id="salesChart"></canvas>
+                </div>
+                
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-pie"></i> Распределение заказов</h3>
+                    <canvas id="ordersChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="recent-activity">
+                <h3><i class="fas fa-history"></i> Последняя активность</h3>
+                <div class="activity-list" id="recentActivity">
+                    <!-- Активность будет загружена здесь -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Products Tab -->
+        <div class="admin-tab-content" id="products-tab">
+            <div class="admin-header">
+                <h2><i class="fas fa-box"></i> Управление товарами</h2>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="addProductBtn">
+                        <i class="fas fa-plus"></i> Добавить товар
+                    </button>
+                    <button class="btn btn-secondary" id="refreshProductsBtn">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label>Категория:</label>
+                    <select id="categoryFilter" class="form-control">
+                        <option value="">Все категории</option>
+                        <!-- Категории будут загружены здесь -->
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Статус:</label>
+                    <select id="statusFilter" class="form-control">
+                        <option value="">Все</option>
+                        <option value="active">Активные</option>
+                        <option value="inactive">Неактивные</option>
+                        <option value="out_of_stock">Нет в наличии</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Поиск:</label>
+                    <input type="text" id="productSearch" class="form-control" placeholder="Название или SKU">
+                </div>
+                
+                <button class="btn btn-primary" id="applyFiltersBtn">
+                    <i class="fas fa-filter"></i> Применить
+                </button>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Изображение</th>
+                            <th>Название</th>
+                            <th>Категория</th>
+                            <th>Цена</th>
+                            <th>Наличие</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTable">
+                        <!-- Товары будут загружены здесь -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination" id="productsPagination">
+                <!-- Пагинация будет здесь -->
+            </div>
+        </div>
+        
+        <!-- Categories Tab -->
+        <div class="admin-tab-content" id="categories-tab">
+            <div class="admin-header">
+                <h2><i class="fas fa-tags"></i> Управление категориями</h2>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="addCategoryBtn">
+                        <i class="fas fa-plus"></i> Добавить категорию
+                    </button>
+                </div>
+            </div>
+            
+            <div class="categories-tree" id="categoriesTree">
+                <!-- Дерево категорий будет здесь -->
+            </div>
+        </div>
+        
+        <!-- Users Tab -->
+        <div class="admin-tab-content" id="users-tab">
+            <div class="admin-header">
+                <h2><i class="fas fa-users"></i> Управление пользователями</h2>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="refreshUsersBtn">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label>Роль:</label>
+                    <select id="roleFilter" class="form-control">
+                        <option value="">Все роли</option>
+                        <option value="user">Пользователь</option>
+                        <option value="admin">Администратор</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Статус:</label>
+                    <select id="userStatusFilter" class="form-control">
+                        <option value="">Все</option>
+                        <option value="active">Активные</option>
+                        <option value="inactive">Неактивные</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Поиск:</label>
+                    <input type="text" id="userSearch" class="form-control" placeholder="Email или имя">
+                </div>
+                
+                <button class="btn btn-primary" id="applyUserFiltersBtn">
+                    <i class="fas fa-filter"></i> Применить
+                </button>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Имя</th>
+                            <th>Email</th>
+                            <th>Телефон</th>
+                            <th>Роль</th>
+                            <th>Статус</th>
+                            <th>Регистрация</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTable">
+                        <!-- Пользователи будут загружены здесь -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination" id="usersPagination">
+                <!-- Пагинация будет здесь -->
+            </div>
+        </div>
+        
+        <!-- Orders Tab -->
+        <div class="admin-tab-content" id="orders-tab">
+            <div class="admin-header">
+                <h2><i class="fas fa-shopping-bag"></i> Управление заказами</h2>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="refreshOrdersBtn">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label>Статус:</label>
+                    <select id="orderStatusFilterAdmin" class="form-control">
+                        <option value="">Все статусы</option>
+                        <option value="pending">Ожидает</option>
+                        <option value="confirmed">Подтвержден</option>
+                        <option value="processing">Готовится</option>
+                        <option value="delivered">Доставлен</option>
+                        <option value="cancelled">Отменен</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Период:</label>
+                    <input type="date" id="startDate" class="form-control">
+                    <span>до</span>
+                    <input type="date" id="endDate" class="form-control">
+                </div>
+                
+                <div class="filter-group">
+                    <label>Поиск:</label>
+                    <input type="text" id="orderSearch" class="form-control" placeholder="ID заказа или email">
+                </div>
+                
+                <button class="btn btn-primary" id="applyOrderFiltersBtn">
+                    <i class="fas fa-filter"></i> Применить
+                </button>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Пользователь</th>
+                            <th>Сумма</th>
+                            <th>Статус</th>
+                            <th>Оплата</th>
+                            <th>Доставка</th>
+                            <th>Дата</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTable">
+                        <!-- Заказы будут загружены здесь -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination" id="ordersPagination">
+                <!-- Пагинация будет здесь -->
+            </div>
+        </div>
+        
+        <!-- System Tab -->
+        <div class="admin-tab-content" id="system-tab">
+            <div class="admin-header">
+                <h2><i class="fas fa-server"></i> Мониторинг системы</h2>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="refreshSystemBtn">
+                        <i class="fas fa-sync"></i> Обновить
+                    </button>
+                    <button class="btn btn-secondary" id="cleanupBtn">
+                        <i class="fas fa-broom"></i> Очистка
+                    </button>
+                    <button class="btn btn-success" id="backupBtn">
+                        <i class="fas fa-download"></i> Backup
+                    </button>
+                </div>
+            </div>
+            
+            <div class="system-stats">
+                <div class="system-card">
+                    <h3><i class="fas fa-microchip"></i> Процессор</h3>
+                    <div class="progress-bar">
+                        <div class="progress" id="cpuProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="stat-value" id="cpuPercent">0%</div>
+                </div>
+                
+                <div class="system-card">
+                    <h3><i class="fas fa-memory"></i> Память</h3>
+                    <div class="progress-bar">
+                        <div class="progress" id="memoryProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="stat-value" id="memoryPercent">0%</div>
+                </div>
+                
+                <div class="system-card">
+                    <h3><i class="fas fa-hdd"></i> Диск</h3>
+                    <div class="progress-bar">
+                        <div class="progress" id="diskProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="stat-value" id="diskPercent">0%</div>
+                </div>
+                
+                <div class="system-card">
+                    <h3><i class="fas fa-plug"></i> Redis</h3>
+                    <div class="status-indicator" id="redisStatus">
+                        <div class="status-dot"></div>
+                        <span>Проверка...</span>
+                    </div>
+                </div>
+                
+                <div class="system-card">
+                    <h3><i class="fas fa-database"></i> База данных</h3>
+                    <div class="stat-value" id="dbStatus">Проверка...</div>
+                </div>
+                
+                <div class="system-card">
+                    <h3><i class="fas fa-clock"></i> Uptime</h3>
+                    <div class="stat-value" id="uptime">0</div>
+                </div>
+            </div>
+            
+            <div class="system-actions">
+                <div class="action-card">
+                    <h3><i class="fas fa-trash"></i> Очистка данных</h3>
+                    <p>Удалить старые логи и кэш</p>
+                    <div class="action-form">
+                        <label>Удалить данные старше (дней):</label>
+                        <input type="number" id="cleanupDays" class="form-control" value="30" min="1">
+                        <button class="btn btn-warning" id="runCleanupBtn">
+                            <i class="fas fa-broom"></i> Выполнить очистку
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="action-card">
+                    <h3><i class="fas fa-download"></i> Резервное копирование</h3>
+                    <p>Создать backup базы данных</p>
+                    <button class="btn btn-success" id="runBackupBtn">
+                        <i class="fas fa-database"></i> Создать backup
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Logs Tab -->
+        <div class="admin-tab-content" id="logs-tab">
+            <div class="admin-header">
+                <h2><i class="fas fa-history"></i> Логи активности</h2>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="refreshLogsBtn">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                    <button class="btn btn-danger" id="clearLogsBtn">
+                        <i class="fas fa-trash"></i> Очистить логи
+                    </button>
+                </div>
+            </div>
+            
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label>Действие:</label>
+                    <input type="text" id="actionFilter" class="form-control" placeholder="Тип действия">
+                </div>
+                
+                <div class="filter-group">
+                    <label>Пользователь:</label>
+                    <input type="text" id="logUserFilter" class="form-control" placeholder="ID пользователя">
+                </div>
+                
+                <div class="filter-group">
+                    <label>Период:</label>
+                    <input type="date" id="logStartDate" class="form-control">
+                    <span>до</span>
+                    <input type="date" id="logEndDate" class="form-control">
+                </div>
+                
+                <button class="btn btn-primary" id="applyLogFiltersBtn">
+                    <i class="fas fa-filter"></i> Применить
+                </button>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Время</th>
+                            <th>Пользователь</th>
+                            <th>Действие</th>
+                            <th>Детали</th>
+                            <th>IP</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTable">
+                        <!-- Логи будут загружены здесь -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination" id="logsPagination">
+                <!-- Пагинация будет здесь -->
+            </div>
+        </div>
+        
+        <!-- Discounts Tab -->
+        <div class="admin-tab-content" id="discounts-tab">
+            <div class="admin-header">
+                <h2><i class="fas fa-percentage"></i> Управление скидками</h2>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="addDiscountBtn">
+                        <i class="fas fa-plus"></i> Добавить скидку
+                    </button>
+                </div>
+            </div>
+            
+            <div class="discounts-grid" id="discountsGrid">
+                <!-- Скидки будут загружены здесь -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальные окна будут добавлены сюда -->
+<script>
+// Инициализация админ панели
+document.addEventListener('DOMContentLoaded', function() {
+    // Навигация по табам
+    document.querySelectorAll('.admin-nav-item').forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            const tab = this.dataset.tab;
+            
+            // Обновляем активный элемент навигации
+            document.querySelectorAll('.admin-nav-item').forEach(nav => nav.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Показываем соответствующий таб
+            document.querySelectorAll('.admin-tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            
+            // Загружаем данные для таба если нужно
+            switch(tab) {
+                case 'dashboard':
+                    loadDashboardData();
+                    break;
+                case 'products':
+                    loadProducts();
+                    break;
+                case 'categories':
+                    loadCategories();
+                    break;
+                case 'users':
+                    loadUsers();
+                    break;
+                case 'orders':
+                    loadAdminOrders();
+                    break;
+                case 'system':
+                    loadSystemStats();
+                    break;
+                case 'logs':
+                    loadLogs();
+                    break;
+                case 'discounts':
+                    loadDiscounts();
+                    break;
+            }
+        });
+    });
+    
+    // Загружаем данные для дашборда при загрузке
+    loadDashboardData();
+});
+
+// Загрузка данных для дашборда
+async function loadDashboardData() {
+    try {
+        // Загружаем статистику пользователей
+        const usersResponse = await fetch('/admin/users/stats', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            }
+        });
+        
+        if (usersResponse.ok) {
+            const userStats = await usersResponse.json();
+            document.getElementById('totalUsers').textContent = userStats.total_users;
+        }
+        
+        // Загружаем статистику заказов
+        const ordersResponse = await fetch('/admin/orders/stats', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            }
+        });
+        
+        if (ordersResponse.ok) {
+            const orderStats = await ordersResponse.json();
+            document.getElementById('totalOrders').textContent = orderStats.total_orders;
+            document.getElementById('pendingOrders').textContent = orderStats.pending_orders;
+            document.getElementById('revenueToday').textContent = `${orderStats.revenue_today} ₽`;
+        }
+        
+        // Загружаем последнюю активность
+        const activityResponse = await fetch('/admin/activity/logs?limit=10', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            }
+        });
+        
+        if (activityResponse.ok) {
+            const activities = await activityResponse.json();
+            updateRecentActivity(activities);
+        }
+        
+    } catch (error) {
+        console.error('Error loading dashboard data:', error);
+    }
+}
+
+// Обновление последней активности
+function updateRecentActivity(activities) {
+    const activityList = document.getElementById('recentActivity');
+    activityList.innerHTML = '';
+    
+    activities.forEach(activity => {
+        const time = new Date(activity.created_at).toLocaleString('ru-RU');
+        const activityDiv = document.createElement('div');
+        activityDiv.className = 'activity-item';
+        
+        activityDiv.innerHTML = `
+            <div class="activity-icon">
+                <i class="fas fa-${getActivityIcon(activity.action)}"></i>
+            </div>
+            <div class="activity-info">
+                <div class="activity-action">${getActivityText(activity.action)}</div>
+                <div class="activity-details">
+                    ${activity.user_email ? `Пользователь: ${activity.user_email}` : 'Система'}
+                    • ${time}
+                </div>
+            </div>
+        `;
+        
+        activityList.appendChild(activityDiv);
+    });
+}
+
+// Получение иконки для активности
+function getActivityIcon(action) {
+    const iconMap = {
+        'user_registered': 'user-plus',
+        'user_logged_in': 'sign-in-alt',
+        'user_logged_out': 'sign-out-alt',
+        'product_created': 'box',
+        'product_updated': 'edit',
+        'product_deleted': 'trash',
+        'order_created': 'shopping-bag',
+        'order_updated': 'edit',
+        'order_deleted': 'trash',
+        'nlp_query': 'robot'
+    };
+    return iconMap[action] || 'history';
+}
+
+// Получение текста для активности
+function getActivityText(action) {
+    const textMap = {
+        'user_registered': 'Новый пользователь зарегистрирован',
+        'user_logged_in': 'Пользователь вошел в систему',
+        'user_logged_out': 'Пользователь вышел из системы',
+        'product_created': 'Создан новый товар',
+        'product_updated': 'Товар обновлен',
+        'product_deleted': 'Товар удален',
+        'order_created': 'Создан новый заказ',
+        'order_updated': 'Заказ обновлен',
+        'order_deleted': 'Заказ удален',
+        'nlp_query': 'Выполнен NLP запрос'
+    };
+    return textMap[action] || action;
+}
+
+// Загрузка товаров
+async function loadProducts(page = 1) {
+    try {
+        const response = await fetch(`/admin/products?page=${page}`, {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            }
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            updateProductsTable(data.products);
+            updateProductsPagination(data.total_pages, page);
+        }
+    } catch (error) {
+        console.error('Error loading products:', error);
+    }
+}
+
+// Обновление таблицы товаров
+function updateProductsTable(products) {
+    const tableBody = document.getElementById('productsTable');
+    tableBody.innerHTML = '';
+    
+    products.forEach(product => {
+        const row = document.createElement('tr');
+        
+        row.innerHTML = `
+            <td>${product.id}</td>
+            <td>
+                ${product.image_url ? 
+                    `<img src="${product.image_url}" alt="${product.name}" class="table-image">` : 
+                    `<div class="table-image-placeholder"><i class="fas fa-image"></i></div>`}
+            </td>
+            <td>
+                <strong>${product.name}</strong><br>
+                <small>${product.sku || 'Без SKU'}</small>
+            </td>
+            <td>${product.category_name || 'Без категории'}</td>
+            <td>${product.price} ₽</td>
+            <td>
+                <span class="badge ${product.in_stock ? 'badge-success' : 'badge-danger'}">
+                    ${product.in_stock ? 'В наличии' : 'Нет в наличии'}
+                </span>
+            </td>
+            <td>
+                <span class="badge ${product.is_active ? 'badge-primary' : 'badge-secondary'}">
+                    ${product.is_active ? 'Активен' : 'Неактивен'}
+                </span>
+            </td>
+            <td>
+                <div class="action-buttons">
+                    <button class="btn btn-sm btn-primary" onclick="editProduct(${product.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteProduct(${product.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        `;
+        
+        tableBody.appendChild(row);
+    });
+}
+
+// Загрузка пользователей
+async function loadUsers(page = 1) {
+    try {
+        const response = await fetch(`/admin/users?page=${page}`, {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            }
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            updateUsersTable(data.users);
+            updateUsersPagination(data.total_pages, page);
+        }
+    } catch (error) {
+        console.error('Error loading users:', error);
+    }
+}
+
+// Обновление таблицы пользователей
+function updateUsersTable(users) {
+    const tableBody = document.getElementById('usersTable');
+    tableBody.innerHTML = '';
+    
+    users.forEach(user => {
+        const row = document.createElement('tr');
+        const date = new Date(user.created_at).toLocaleDateString('ru-RU');
+        
+        row.innerHTML = `
+            <td>${user.id}</td>
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td>${user.phone || '-'}</td>
+            <td>
+                <span class="badge ${user.role === 'admin' ? 'badge-warning' : 'badge-info'}">
+                    ${user.role === 'admin' ? 'Админ' : 'Пользователь'}
+                </span>
+            </td>
+            <td>
+                <span class="badge ${user.is_active ? 'badge-success' : 'badge-danger'}">
+                    ${user.is_active ? 'Активен' : 'Неактивен'}
+                </span>
+            </td>
+            <td>${date}</td>
+            <td>
+                <div class="action-buttons">
+                    <button class="btn btn-sm btn-primary" onclick="editUser(${user.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteUser(${user.id})" ${user.role === 'admin' ? 'disabled' : ''}>
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        `;
+        
+        tableBody.appendChild(row);
+    });
+}
+
+// Загрузка статистики системы
+async function loadSystemStats() {
+    try {
+        const response = await fetch('/admin/system/stats', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            }
+        });
+        
+        if (response.ok) {
+            const stats = await response.json();
+            updateSystemStats(stats);
+        }
+    } catch (error) {
+        console.error('Error loading system stats:', error);
+    }
+}
+
+// Обновление статистики системы
+function updateSystemStats(stats) {
+    // CPU
+    document.getElementById('cpuPercent').textContent = `${stats.cpu_percent}%`;
+    document.getElementById('cpuProgress').style.width = `${stats.cpu_percent}%`;
+    
+    // Memory
+    document.getElementById('memoryPercent').textContent = `${stats.memory_percent}%`;
+    document.getElementById('memoryProgress').style.width = `${stats.memory_percent}%`;
+    
+    // Disk
+    document.getElementById('diskPercent').textContent = `${stats.disk_usage.percent}%`;
+    document.getElementById('diskProgress').style.width = `${stats.disk_usage.percent}%`;
+    
+    // Redis
+    const redisStatus = document.getElementById('redisStatus');
+    if (stats.redis_connected) {
+        redisStatus.classList.add('connected');
+        redisStatus.querySelector('.status-dot').style.backgroundColor = '#28a745';
+        redisStatus.querySelector('span').textContent = 'Подключен';
+    } else {
+        redisStatus.classList.add('disconnected');
+        redisStatus.querySelector('.status-dot').style.backgroundColor = '#dc3545';
+        redisStatus.querySelector('span').textContent = 'Отключен';
+    }
+    
+    // Uptime
+    const hours = Math.floor(stats.uptime / 3600);
+    const minutes = Math.floor((stats.uptime % 3600) / 60);
+    document.getElementById('uptime').textContent = `${hours}ч ${minutes}м`;
+}
+
+// Очистка данных
+document.getElementById('runCleanupBtn').addEventListener('click', async function() {
+    const days = document.getElementById('cleanupDays').value;
+    
+    if (!days || days < 1) {
+        alert('Введите корректное количество дней');
+        return;
+    }
+    
+    if (!confirm(`Вы уверены что хотите удалить данные старше ${days} дней?`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch('/admin/system/cleanup', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            },
+            body: JSON.stringify({ days_old: parseInt(days) })
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            alert(`Очистка выполнена. Удалено: ${result.activity_logs_deleted} логов, ${result.nlp_sessions_deleted} сессий`);
+            loadSystemStats();
+        }
+    } catch (error) {
+        console.error('Error running cleanup:', error);
+        alert('Ошибка при выполнении очистки');
+    }
+});
+
+// Резервное копирование
+document.getElementById('runBackupBtn').addEventListener('click', async function() {
+    if (!confirm('Создать резервную копию базы данных?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch('/admin/database/backup', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            }
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            alert(`Backup создан: ${result.backup_file}`);
+        }
+    } catch (error) {
+        console.error('Error creating backup:', error);
+        alert('Ошибка при создании backup');
+    }
+});
+</script>
+{% endblock %}

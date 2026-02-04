@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - NLP Order Assistant{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <h1>Добро пожаловать в NLP Order Assistant</h1>
+        <p class="hero-subtitle">Заказывайте товары с помощью естественного языка. Просто напишите, что вам нужно!</p>
+
+        {% if not current_user %}
+        <div class="hero-actions">
+            <a href="/register" class="btn btn-primary btn-lg">
+                <i class="fas fa-user-plus"></i> Начать бесплатно
+            </a>
+            <a href="/login" class="btn btn-secondary btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Войти в аккаунт
+            </a>
+        </div>
+        {% else %}
+        <div class="hero-actions">
+            <a href="/user" class="btn btn-primary btn-lg">
+                <i class="fas fa-comments"></i> Перейти к ассистенту
+            </a>
+            {% if current_user.role == 'admin' %}
+            <a href="/admin" class="btn btn-secondary btn-lg">
+                <i class="fas fa-cog"></i> Админ панель
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="features">
+    <div class="container">
+        <h2 class="section-title">Почему выбирают нас</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h3>Умный NLP-ассистент</h3>
+                <p>Общайтесь с ботом как с человеком. Просто напишите что хотите заказать.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3>Быстрый поиск</h3>
+                <p>Находите товары по описанию. Не нужно знать точное название.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Безопасность</h3>
+                <p>Все данные защищены. Оплата через безопасные платежные шлюзы.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-history"></i>
+                </div>
+                <h3>История заказов</h3>
+                <p>Все ваши заказы сохраняются. Можете повторить прошлый заказ.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="demo-section">
+    <div class="container">
+        <h2 class="section-title">Как это работает</h2>
+        <div class="demo-steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Напишите запрос</h3>
+                <p>"Хочу пиццу пепперони и колу"</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Ассистент найдет товары</h3>
+                <p>Система найдет подходящие товары в каталоге</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Подтвердите заказ</h3>
+                <p>Добавьте в корзину и оформите заказ</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3>Получите товары</h3>
+                <p>Доставка или самовывоз в удобное время</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="cta-section">
+    <div class="container">
+        <h2>Готовы попробовать?</h2>
+        <p>Присоединяйтесь к тысячам довольных пользователей</p>
+        {% if not current_user %}
+        <a href="/register" class="btn btn-primary btn-xl">
+            <i class="fas fa-rocket"></i> Зарегистрироваться сейчас
+        </a>
+        {% else %}
+        <a href="/user" class="btn btn-primary btn-xl">
+            <i class="fas fa-comments"></i> Начать общение с ассистентом
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

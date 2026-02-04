@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация - NLP Order Assistant{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2><i class="fas fa-user-plus"></i> Создать аккаунт</h2>
+            <p>Заполните форму для регистрации</p>
+        </div>
+        
+        <form id="registerForm" class="auth-form">
+            <div class="form-group">
+                <label for="name"><i class="fas fa-user"></i> Имя</label>
+                <input type="text" id="name" name="name" required 
+                       placeholder="Ваше имя" class="form-control">
+                <div class="form-error" id="name-error"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                <input type="email" id="email" name="email" required 
+                       placeholder="your@email.com" class="form-control">
+                <div class="form-error" id="email-error"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone"><i class="fas fa-phone"></i> Телефон (необязательно)</label>
+                <input type="tel" id="phone" name="phone" 
+                       placeholder="+7 (999) 123-45-67" class="form-control">
+                <div class="form-error" id="phone-error"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password"><i class="fas fa-lock"></i> Пароль</label>
+                <input type="password" id="password" name="password" required 
+                       placeholder="Минимум 8 символов" class="form-control">
+                <div class="password-requirements">
+                    <small>Пароль должен содержать: заглавные и строчные буквы, цифры</small>
+                </div>
+                <div class="form-error" id="password-error"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmPassword"><i class="fas fa-lock"></i> Подтвердите пароль</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" required 
+                       placeholder="Повторите пароль" class="form-control">
+                <div class="form-error" id="confirmPassword-error"></div>
+            </div>
+            
+            <div class="form-group form-check">
+                <input type="checkbox" id="terms" name="terms" required class="form-check-input">
+                <label for="terms" class="form-check-label">
+                    Я согласен с <a href="#">условиями использования</a> и <a href="#">политикой конфиденциальности</a>
+                </label>
+                <div class="form-error" id="terms-error"></div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block" id="registerBtn">
+                <span id="registerText">Зарегистрироваться</span>
+                <div class="spinner hidden" id="registerSpinner"></div>
+            </button>
+            
+            <div class="auth-links">
+                <a href="/login">Уже есть аккаунт? Войти</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('registerForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    // Валидация пароля
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    
+    if (password !== confirmPassword) {
+        alert('Пароли не совпадают');
+        return;
+    }
+    
+    if (password.length < 8) {
+        alert('Пароль должен быть не менее 8 символов');
+        return;
+    }
+    
+    // Проверка сложности пароля
+    const hasUpperCase = /[A-Z]/.test(password);
+    const hasLowerCase = /[a-z]/.test(password);
+    const hasNumbers = /\d/.test(password);
+    
+    if (!hasUpperCase || !hasLowerCase || !hasNumbers) {
+        alert('Пароль должен содержать заглавные и строчные буквы, а также цифры');
+        return;
+    }
+    
+    // Собираем данные
+    const formData = {
+        email: document.getElementById('email').value,
+        password: password,
+        name: document.getElementById('name').value,
+        phone: document.getElementById('phone').value || null
+    };
+    
+    // Показываем спиннер
+    const registerBtn = document.getElementById('registerBtn');
+    const registerText = document.getElementById('registerText');
+    const registerSpinner = document.getElementById('registerSpinner');
+    
+    registerText.classList.add('hidden');
+    registerSpinner.classList.remove('hidden');
+    registerBtn.disabled = true;
+    
+    try {
+        const response = await fetch('/auth/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            alert('Регистрация успешна! Теперь войдите в систему.');
+            window.location.href = '/login';
+        } else {
+            const error = await response.json();
+            alert(error.detail || 'Ошибка регистрации');
+        }
+    } catch (error) {
+        alert('Ошибка сети. Проверьте подключение к интернету.');
+    } finally {
+        registerText.classList.remove('hidden');
+        registerSpinner.classList.add('hidden');
+        registerBtn.disabled = false;
+    }
+});
+
+// Валидация email
+document.getElementById('email').addEventListener('blur', function() {
+    const email = this.value;
+    const emailError = document.getElementById('email-error');
+    
+    if (email && !/\S+@\S+\.\S+/.test(email)) {
+        emailError.textContent = 'Введите корректный email';
+    } else {
+        emailError.textContent = '';
+    }
+});
+
+// Валидация пароля в реальном времени
+document.getElementById('password').addEventListener('input', function() {
+    const password = this.value;
+    const errorDiv = document.getElementById('password-error');
+    
+    if (password.length > 0 && password.length < 8) {
+        errorDiv.textContent = 'Пароль должен быть не менее 8 символов';
+    } else {
+        errorDiv.textContent = '';
+    }
+});
+
+// Проверка совпадения паролей
+document.getElementById('confirmPassword').addEventListener('input', function() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = this.value;
+    const errorDiv = document.getElementById('confirmPassword-error');
+    
+    if (confirmPassword && password !== confirmPassword) {
+        errorDiv.textContent = 'Пароли не совпадают';
+    } else {
+        errorDiv.textContent = '';
+    }
+});
+</script>
+{% endblock %}
